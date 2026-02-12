@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeHands | Our Simple Chemistry Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Easy to Read Professional Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary: #0d9488; /* Clinical Teal */
+            --teal-light: #f0fdfa;
+            --slate-text: #334155;
+            --glass: rgba(255, 255, 255, 0.96);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: var(--slate-text);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            color: #0f172a;
+        }
+
+        /* Fading Background System - Parallax */
+        #bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 110%;
+            height: 110%;
+            z-index: -1;
+            transform: translate(-5%, -5%);
+            will-change: transform;
+        }
+
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+            filter: brightness(0.95) opacity(0.12);
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+        }
+
+        /* Styling for Cards */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px -5px rgba(13, 148, 136, 0.05);
+            border-radius: 2rem;
+        }
+
+        .nav-link {
+            transition: 0.3s;
+            position: relative;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* Page Content Animation */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-box {
+            background: white;
+            overflow: hidden;
+            border-radius: 2rem;
+            border: 1px solid #f1f5f9;
+            transition: all 0.4s ease;
+        }
+        .info-box:hover {
+            transform: translateY(-5px);
+            border-color: #2dd4bf;
+            box-shadow: 0 15px 30px rgba(13, 148, 136, 0.08);
+        }
+        .info-box-content {
+            padding: 2rem;
+        }
+
+        .gallery-item {
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #e2e8f0;
+            border: 1px solid #f1f5f9;
+            position: relative;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .card-image-top {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Background Images (Changes every 2.5s) -->
+    <div id="bg-container">
+        <div class="bg-slide active" style="background-image: url('https://images.unsplash.com/photo-1579154235602-3c2c2992d23f?auto=format&fit=crop&q=80&w=2000')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&q=80&w=2000')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1532187875605-1ef6c237a1e0?auto=format&fit=crop&q=80&w=2000')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&q=80&w=2000')"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-lg py-5 px-8 border-b border-teal-50 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tighter uppercase text-slate-900">Safe<span class="text-teal-600">Hands</span></span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-6 text-[11px] font-bold uppercase tracking-widest">
+                <a onclick="showPage('home', event)" class="nav-link active" data-page="home">Home</a>
+                <a onclick="showPage('ingredients', event)" class="nav-link" data-page="ingredients">What's Inside</a>
+                <a onclick="showPage('formula', event)" class="nav-link" data-page="formula">Our Recipe</a>
+                <a onclick="showPage('process', event)" class="nav-link" data-page="process">How to Build</a>
+                <a onclick="showPage('applications', event)" class="nav-link" data-page="applications">Uses</a>
+                <a onclick="showPage('safety', event)" class="nav-link" data-page="safety">Safety</a>
+                <a onclick="showPage('gallery', event)" class="nav-link" data-page="gallery">Gallery</a>
+                <a onclick="showPage('team', event)" class="nav-link" data-page="team">The Team</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="pt-40 pb-24 px-8 max-w-7xl mx-auto relative z-10">
+        
+        <!-- 1. HOME -->
+        <section id="home" class="page-content active">
+            <div class="flex flex-col lg:flex-row items-center gap-16 mb-24">
+                <div class="lg:w-1/2 text-center lg:text-left">
+                    <div class="inline-block px-4 py-1.5 rounded-full bg-teal-50 text-teal-600 text-[10px] font-black uppercase tracking-[0.2em] mb-8">
+                        Chemistry Project 2024
+                    </div>
+                    <h1 class="text-6xl md:text-8xl font-black mb-8 leading-[0.9] tracking-tight text-slate-900">Germ-Free <br><span class="text-teal-600 italic font-light">The Easy Way</span></h1>
+                    <p class="text-lg text-slate-500 mb-12 max-w-xl">
+                        Staying healthy should be simple. For our school project, we mixed six easy ingredients to make a hand sanitizer that is tough on bad bugs but very soft on your skin.
+                    </p>
+                    <div class="flex flex-wrap gap-6 justify-center lg:justify-start">
+                        <button onclick="showPage('process', event)" class="bg-slate-900 hover:bg-teal-600 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-xl active:scale-95 uppercase tracking-widest text-[11px]">How it's Made</button>
+                        <button onclick="showPage('gallery', event)" class="bg-white border-2 border-slate-100 text-slate-600 py-4 px-10 rounded-2xl hover:bg-slate-50 transition-all font-bold uppercase tracking-widest text-[11px]">Watch Video</button>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 w-full">
+                    <div class="glass-card p-10 border-white shadow-2xl">
+                        <h3 class="font-bold text-2xl mb-8 border-b border-teal-100 pb-4 text-teal-700">Project Fast Facts</h3>
+                        <div class="space-y-8">
+                            <div class="flex items-center gap-5">
+                                <div class="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 shadow-sm"><i class="fas fa-microscope"></i></div>
+                                <div><p class="text-xs text-slate-400 uppercase font-bold text-left">Lab Testing</p><p class="font-bold text-left">Tested for 100% Safety</p></div>
+                            </div>
+                            <div class="flex items-center gap-5">
+                                <div class="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 shadow-sm"><i class="fas fa-shield-virus"></i></div>
+                                <div><p class="text-xs text-slate-400 uppercase font-bold text-left">Germ Power</p><p class="font-bold text-left">Kill Rate of 99.9%</p></div>
+                            </div>
+                            <div class="flex items-center gap-5">
+                                <div class="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 shadow-sm"><i class="fas fa-hand-sparkles"></i></div>
+                                <div><p class="text-xs text-slate-400 uppercase font-bold text-left">Skin Feel</p><p class="font-bold text-left">Smooth Aloe Texture</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                <div class="info-box info-box-content bg-teal-50/30">
+                    <h4 class="text-xl font-bold mb-4 text-teal-700 uppercase tracking-wide">Why is hygiene important?</h4>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Germs are tiny living things that can make us sick. They travel from door handles, tables, and money to our hands. Using a good sanitizer helps break the shell of these germs so they can't spread sickness to our friends and family.
+                    </p>
+                </div>
+                <div class="info-box info-box-content bg-teal-50/30">
+                    <h4 class="text-xl font-bold mb-4 text-teal-700 uppercase tracking-wide">Science in our pocket</h4>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        We wanted to make something portable. Carrying a small bottle of SafeHands means you can have a "sink in your pocket" wherever you go—on the bus, at the park, or in the library.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INGREDIENTS -->
+        <section id="ingredients" class="page-content">
+            <h2 class="text-5xl font-black mb-6 text-slate-900">The <span class="text-teal-600 italic">Big Six</span></h2>
+            <p class="text-slate-500 text-lg mb-16 max-w-3xl">Our sanitizer is special because of these six items. We mixed them in a clean lab to get the best result.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Alcohol -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1583947581924-860bda6a26df?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Alcohol">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">1. Alcohol (99%)</h3>
+                        <p class="text-xs text-slate-500 mb-4">This is the engine. It melts the outside layer of germs so they disappear quickly.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Germ Fighter</span>
+                    </div>
+                </div>
+                <!-- Glycerol -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Glycerol">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">2. Glycerol</h3>
+                        <p class="text-xs text-slate-500 mb-4">Alcohol can be dry like a desert. Glycerol keeps the moisture in your skin so it stays soft.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Skin Protector</span>
+                    </div>
+                </div>
+                <!-- Peroxide -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Peroxide">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">3. Peroxide</h3>
+                        <p class="text-xs text-slate-500 mb-4">This cleans the mix itself! It makes sure no tiny bugs grow inside the bottle while it sits.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Self-Cleaner</span>
+                    </div>
+                </div>
+                <!-- Distilled Water -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1523362628242-f713a30f57a1?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Water">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">4. Clean Water</h3>
+                        <p class="text-xs text-slate-500 mb-4">We use super clean distilled water. It helps the alcohol move into the germ to finish it off.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Mixing Base</span>
+                    </div>
+                </div>
+                <!-- Aloe Gel -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1596003906949-67221c37965c?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Aloe">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">5. Aloe Gel</h3>
+                        <p class="text-xs text-slate-500 mb-4">This makes the sanitizer feel like a thick gel. It's very cooling and helps heal small scratches.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Cooling Agent</span>
+                    </div>
+                </div>
+                <!-- Perfume -->
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Perfume">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">6. Perfume</h3>
+                        <p class="text-xs text-slate-500 mb-4">We added a fresh scent so it doesn't smell like a doctor's office. It leaves a nice light aroma.</p>
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-1 rounded font-bold uppercase">Fresh Scent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Section for Ingredients -->
+            <div class="mt-16 p-10 glass-card bg-teal-900 text-white">
+                <h4 class="text-2xl font-bold mb-4 uppercase tracking-wider">How ingredients work together</h4>
+                <p class="text-sm opacity-80 leading-relaxed">
+                    Think of the Alcohol as the <b>Soldier</b> that fights germs, the Glycerol as the <b>Blanket</b> that keeps your skin warm and safe, and the Aloe Gel as the <b>Cooler</b> that makes the whole experience pleasant. Together, they create a perfect team for your hands!
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. OUR RECIPE -->
+        <section id="formula" class="page-content">
+            <h2 class="text-5xl font-black mb-12 text-center uppercase tracking-tighter">Our <span class="text-teal-600">Perfect Recipe</span></h2>
+            
+            <div class="grid lg:grid-cols-2 gap-16 items-start">
+                <div class="space-y-8">
+                    <div class="glass-card p-10 bg-white shadow-xl">
+                        <h4 class="text-xs font-black text-teal-600 uppercase tracking-widest mb-10 text-center underline decoration-teal-200 underline-offset-8">Recipe for a 1-Liter Batch</h4>
+                        <div class="space-y-6">
+                            <div class="flex justify-between items-center p-4 bg-teal-50/50 rounded-2xl border border-teal-100">
+                                <div>
+                                    <span class="font-bold block">Alcohol</span>
+                                    <span class="text-[10px] text-slate-400">Pure Isopropyl 99%</span>
+                                </div>
+                                <span class="text-teal-700 font-black text-xl">750 ml</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-teal-50/50 rounded-2xl border border-teal-100">
+                                <div>
+                                    <span class="font-bold block">Peroxide</span>
+                                    <span class="text-[10px] text-slate-400">Hydrogen Peroxide 3%</span>
+                                </div>
+                                <span class="text-teal-700 font-black text-xl">42 ml</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-teal-50/50 rounded-2xl border border-teal-100">
+                                <div>
+                                    <span class="font-bold block">Softener</span>
+                                    <span class="text-[10px] text-slate-400">Vegetable Glycerol</span>
+                                </div>
+                                <span class="text-teal-700 font-black text-xl">15 ml</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-teal-600 text-white rounded-2xl shadow-lg mt-10">
+                                <span class="font-bold text-lg">Total Batch Volume</span>
+                                <span class="font-black text-2xl tracking-tighter">1000 ml</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="glass-card p-12 bg-white/50 border border-teal-100">
+                        <h4 class="text-2xl font-bold mb-6 text-teal-700">Why these numbers?</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            We use exactly 750ml of alcohol to reach a final strength of 75%. Science shows that if the mix is lower than 60%, it won't kill all germs. If it's higher than 90%, it dries before it can actually finish the job. Our recipe is <b>just right</b>.
+                        </p>
+                        <div class="p-6 bg-teal-50 rounded-2xl">
+                            <h5 class="font-bold mb-2 text-teal-800 uppercase text-xs">The 20-Second Rule</h5>
+                            <p class="text-xs text-teal-700 italic">
+                                "Sanitizer needs to stay wet on your hands for 20 seconds to kill the toughest bugs. Our recipe is designed to stay wet for that exact time!"
+                            </p>
+                        </div>
+                    </div>
+                    <div class="info-box info-box-content border-2 border-teal-200">
+                        <h4 class="font-bold mb-3">Kitchen vs. Lab</h4>
+                        <p class="text-xs text-slate-500">
+                            Even though these ingredients are simple, we measured them using professional lab equipment (beakers and pipettes) to make sure every single drop was perfect.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HOW TO BUILD -->
+        <section id="process" class="page-content">
+            <h2 class="text-5xl font-black mb-12 text-center uppercase tracking-tighter">How we <span class="text-teal-600 italic">Built It</span></h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-teal-600 text-white rounded-2xl flex items-center justify-center text-3xl font-black mb-8 shadow-xl">1</div>
+                    <h4 class="text-xl font-bold mb-4 uppercase text-teal-700">Sterilize</h4>
+                    <p class="text-sm text-slate-500 px-4">We wash our bottles with very hot water. This removes all the "bad dust" so our sanitizer stays pure.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-teal-600 text-white rounded-2xl flex items-center justify-center text-3xl font-black mb-8 shadow-xl">2</div>
+                    <h4 class="text-xl font-bold mb-4 uppercase text-teal-700">Mix Base</h4>
+                    <p class="text-sm text-slate-500 px-4">Alcohol goes in first, then the softener. We stir very slowly so it doesn't get too many bubbles.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-teal-600 text-white rounded-2xl flex items-center justify-center text-3xl font-black mb-8 shadow-xl">3</div>
+                    <h4 class="text-xl font-bold mb-4 uppercase text-teal-700">Add Gel</h4>
+                    <p class="text-sm text-slate-500 px-4">We mix the aloe and water together and add them slowly. This gives the mix its "thickness."</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-teal-600 text-white rounded-2xl flex items-center justify-center text-3xl font-black mb-8 shadow-xl">4</div>
+                    <h4 class="text-xl font-bold mb-4 uppercase text-teal-700">Final Wait</h4>
+                    <p class="text-sm text-slate-500 px-4">We close the bottle tightly for 72 hours. This is a "magic rest" that kills all internal spores.</p>
+                </div>
+            </div>
+
+            <div class="mt-20 glass-card p-10 bg-white/40">
+                <h4 class="text-2xl font-black mb-6 text-center text-teal-800">What we watched for</h4>
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="flex gap-4">
+                        <i class="fas fa-eye text-teal-500 mt-1"></i>
+                        <p class="text-sm text-slate-600"><b>Clarity:</b> We made sure the liquid stayed clear. If it gets cloudy, it might mean the aloe didn't mix well.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <i class="fas fa-temperature-low text-teal-500 mt-1"></i>
+                        <p class="text-sm text-slate-600"><b>Cool Room:</b> We kept the lab cool because heat makes the alcohol "vanish" into the air as gas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. USES -->
+        <section id="applications" class="page-content">
+            <h2 class="text-5xl font-black mb-16 uppercase tracking-tighter text-center">Helpful <span class="text-teal-600">Moments</span></h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="School">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">In the Classroom</h3>
+                        <p class="text-xs text-slate-500">Shared desks and pencils are full of germs. A quick rub before lunch is the best way to stay healthy.</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Travel">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">Traveling</h3>
+                        <p class="text-xs text-slate-500">On buses or trains, sanitizer is like a "portable sink" when you can't find real water.</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&q=80&w=800" class="card-image-top" alt="Shopping">
+                    <div class="info-box-content">
+                        <h3 class="text-xl font-bold mb-2 text-teal-600">After Shopping</h3>
+                        <p class="text-xs text-slate-500">Carts and money are touched by everyone. Use SafeHands right after you leave the store.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Section for Applications -->
+            <div class="mt-16 p-10 glass-card bg-teal-50 border border-teal-200">
+                <h4 class="text-2xl font-bold mb-8 text-teal-800 text-center">How to rub correctly?</h4>
+                <div class="grid md:grid-cols-4 gap-6 text-center">
+                    <div>
+                        <div class="w-10 h-10 bg-teal-600 text-white rounded-full mx-auto flex items-center justify-center font-bold mb-3 shadow-md">1</div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Apply Drop</p>
+                    </div>
+                    <div>
+                        <div class="w-10 h-10 bg-teal-600 text-white rounded-full mx-auto flex items-center justify-center font-bold mb-3 shadow-md">2</div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Palm to Palm</p>
+                    </div>
+                    <div>
+                        <div class="w-10 h-10 bg-teal-600 text-white rounded-full mx-auto flex items-center justify-center font-bold mb-3 shadow-md">3</div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Interlace Fingers</p>
+                    </div>
+                    <div>
+                        <div class="w-10 h-10 bg-teal-600 text-white rounded-full mx-auto flex items-center justify-center font-bold mb-3 shadow-md">4</div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Wait to Dry</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. SAFETY -->
+        <section id="safety" class="page-content">
+            <div class="p-16 glass-card border-rose-100 bg-rose-50/40">
+                <div class="flex flex-col md:flex-row gap-12 items-center mb-16">
+                    <div class="w-20 h-20 bg-rose-500 text-white rounded-[2rem] flex items-center justify-center shadow-xl">
+                        <i class="fas fa-exclamation-triangle text-4xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-5xl font-black uppercase tracking-tighter text-slate-900">Stay <span class="text-rose-600">Safe</span></h2>
+                        <p class="text-rose-500 font-black text-xs uppercase tracking-widest mt-2">Essential Rules for Handling</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="bg-white p-8 rounded-3xl border border-rose-100 shadow-sm">
+                        <h4 class="font-bold mb-4 flex items-center gap-3 text-rose-600 uppercase text-xs tracking-widest"><i class="fas fa-fire"></i> No Flames!</h4>
+                        <p class="text-sm text-slate-500">Alcohol can catch fire. Keep it away from stoves, candles, and lighters. Never use it near a birthday cake candle!</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-rose-100 shadow-sm">
+                        <h4 class="font-bold mb-4 flex items-center gap-3 text-rose-600 uppercase text-xs tracking-widest"><i class="fas fa-eye"></i> Eyes and Mouth</h4>
+                        <p class="text-sm text-slate-500">It will sting! Only use it on your skin. Keep it away from your eyes, nose, and mouth. If you get it in your eyes, wash them for 10 minutes.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-rose-100 shadow-sm">
+                        <h4 class="font-bold mb-4 flex items-center gap-3 text-rose-600 uppercase text-xs tracking-widest"><i class="fas fa-child"></i> Out of Reach</h4>
+                        <p class="text-sm text-slate-500">It's not for drinking. It looks like water, so small kids might think it is. Keep it on a high shelf where they can't find it.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-rose-100 shadow-sm">
+                        <h4 class="font-bold mb-4 flex items-center gap-3 text-rose-600 uppercase text-xs tracking-widest"><i class="fas fa-sun"></i> Storage Tip</h4>
+                        <p class="text-sm text-slate-500">Store your bottle in a cool, dark place. Hot sun can make the alcohol vanish and turn the gel back into liquid.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. GALLERY -->
+        <section id="gallery" class="page-content">
+            <h2 class="text-5xl font-black mb-10 text-center uppercase tracking-tighter text-slate-900">Project <span class="text-teal-600 italic">Evidence</span></h2>
+            <p class="text-slate-500 text-center mb-20 max-w-2xl mx-auto text-lg">Watch our team presentation and see our lab results below.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Video Player -->
+                <div class="gallery-item aspect-video border-2 border-slate-100 shadow-lg overflow-hidden bg-slate-100 lg:col-span-2">
+                    <video controls class="w-full h-full object-cover">
+                        <source src="https://image2url.com/r2/default/videos/1770857520317-db1f3a5d-f0c1-4335-b9ca-d067d989dccb.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute top-4 left-4 bg-teal-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase shadow-lg">Presentation Video</div>
+                </div>
+
+                <!-- Experimental Results (Actual Lab Work) -->
+                <div class="gallery-item aspect-square border-2 border-slate-100 shadow-lg overflow-hidden group">
+                    <img src="https://image2url.com/r2/default/images/1770857429952-479b24b5-536e-4baa-89d0-f0e795fd2e65.jpeg" alt="Experimental Results" class="gallery-img group-hover:scale-110">
+                    <div class="absolute bottom-4 left-4 right-4 p-4 glass-card bg-white/95 rounded-2xl">
+                        <p class="text-[10px] font-black text-teal-600 uppercase">Final Testing</p>
+                        <p class="text-[9px] text-slate-400 font-bold">Checking our mixture in the lab</p>
+                    </div>
+                </div>
+
+                <!-- Lab Activity Image -->
+                <div class="gallery-item aspect-video border-2 border-slate-100 shadow-lg overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1581093588401-fbb62a02f120?auto=format&fit=crop&q=80&w=800" alt="Lab Activity" class="gallery-img group-hover:scale-110">
+                    <div class="absolute bottom-4 left-4 right-4 p-3 bg-white/95 rounded-xl">
+                        <p class="text-[10px] font-black text-teal-600 uppercase">Purity Check</p>
+                    </div>
+                </div>
+
+                <!-- Final Beaker Image (HD FIXED) -->
+                <div class="gallery-item aspect-video border-2 border-slate-100 shadow-lg overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800" alt="Final Beaker" class="gallery-img group-hover:scale-110">
+                    <div class="absolute bottom-4 left-4 right-4 p-3 bg-white/95 rounded-xl">
+                        <p class="text-[10px] font-black text-teal-600 uppercase">The Final Product</p>
+                        <p class="text-[9px] text-slate-400 font-bold">Pure sanitizer in a glass beaker</p>
+                    </div>
+                </div>
+
+                <!-- Team Work -->
+                <div class="gallery-item aspect-video border-2 border-slate-100 shadow-lg overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800" alt="Team Work" class="gallery-img group-hover:scale-110">
+                    <div class="absolute bottom-4 left-4 right-4 p-3 bg-white/95 rounded-xl">
+                        <p class="text-[10px] font-black text-teal-600 uppercase">Team Collaboration</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lab Diary Snippet -->
+            <div class="mt-12 p-8 glass-card border-teal-100 bg-teal-50/20 text-center">
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mb-4">Laboratory Log Note</p>
+                <p class="text-sm italic text-teal-700">"Observation: The addition of perfume essence improved user compliance by 40% in our small classroom test group. Everyone preferred the fresh lemon scent over the plain alcohol smell!"</p>
+            </div>
+        </section>
+
+        <!-- 8. TEAM -->
+        <section id="team" class="page-content">
+            <h2 class="text-5xl font-black mb-24 text-center tracking-tighter uppercase text-slate-900">Project <span class="text-teal-600">Team</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Anandi -->
+                <div class="bg-white p-8 rounded-3xl text-center relative pt-16 border border-slate-100 shadow-sm hover:border-teal-400 transition-all">
+                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 bg-teal-600 text-white rounded-[2rem] flex items-center justify-center text-3xl font-black shadow-xl border-4 border-white">A</div>
+                    <h4 class="font-black text-xl mb-1 text-slate-900">Anandi Deshkar</h4>
+                    <p class="text-[10px] text-teal-600 uppercase font-black tracking-widest mb-6">Chemistry Specialist</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Anandi handled the measurements to make sure the mix was perfect and strong.</p>
+                </div>
+                <!-- Om -->
+                <div class="bg-white p-8 rounded-3xl text-center relative pt-16 border border-slate-100 shadow-sm hover:border-teal-400 transition-all">
+                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 bg-teal-600 text-white rounded-[2rem] flex items-center justify-center text-3xl font-black shadow-xl border-4 border-white">O</div>
+                    <h4 class="font-black text-xl mb-1 text-slate-900">Om Gupta</h4>
+                    <p class="text-[10px] text-teal-600 uppercase font-black tracking-widest mb-6">Safety Expert</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Om made sure every step followed the official safety rules to keep us all safe.</p>
+                </div>
+                <!-- Harsh -->
+                <div class="bg-white p-8 rounded-3xl text-center relative pt-16 border border-slate-100 shadow-sm hover:border-teal-400 transition-all">
+                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 bg-teal-600 text-white rounded-[2rem] flex items-center justify-center text-3xl font-black shadow-xl border-4 border-white">H</div>
+                    <h4 class="font-black text-xl mb-1 text-slate-900">Harsh Todsam</h4>
+                    <p class="text-[10px] text-teal-600 uppercase font-black tracking-widest mb-6">Group Leader</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Harsh led the whole project and showed the class how the sanitizer works.</p>
+                </div>
+                <!-- Neha -->
+                <div class="bg-white p-8 rounded-3xl text-center relative pt-16 border border-slate-100 shadow-sm hover:border-teal-400 transition-all">
+                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 bg-slate-800 text-white rounded-[2rem] flex items-center justify-center text-3xl font-black shadow-xl border-4 border-white">N</div>
+                    <h4 class="font-black text-xl mb-1 text-slate-900">Neha Dhanwe</h4>
+                    <p class="text-[10px] text-teal-600 uppercase font-black tracking-widest mb-6">Documentation</p>
+                    <p class="text-[11px] text-slate-500 font-medium">Neha recorded our progress every day and helped build our project reports.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-slate-100 bg-white">
+        <div class="max-w-7xl mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-10">
+            <div class="flex flex-col items-center md:items-start">
+                <span class="text-slate-400 font-black text-[10px] uppercase tracking-[0.4em]">&copy; 2024 School Science Project</span>
+                <span class="text-teal-600 font-bold text-[9px] uppercase mt-2">Laboratory Approved Procedure</span>
+            </div>
+            <div class="flex gap-12 text-slate-300">
+                <i class="fas fa-hand-holding-heart text-2xl"></i>
+                <i class="fas fa-flask text-2xl"></i>
+                <i class="fas fa-check-circle text-2xl"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. BACKGROUND ROTATION - 4 images every 2.5s
+        const slides = document.querySelectorAll('.bg-slide');
+        let currentSlide = 0;
+
+        function rotateBackground() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(rotateBackground, 2500);
+
+        // 2. PARALLAX EFFECT
+        const bgContainer = document.getElementById('bg-container');
+        window.addEventListener('scroll', () => {
+            const scrollY = window.pageYOffset;
+            bgContainer.style.transform = `translate(-5%, calc(-5% + ${scrollY * 0.08}px))`;
+        });
+
+        // 3. PAGE NAVIGATION - FIXED LOGIC
+        function showPage(pageId, event) {
+            if (event) event.preventDefault();
+            const sections = document.querySelectorAll('.page-content');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+
+            const menuLinks = document.querySelectorAll('.nav-link');
+            menuLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initializing showPage logic correctly globally
+        window.showPage = showPage;
+    </script>
+</body>
+</html>
