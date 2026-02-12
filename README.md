@@ -3,6 +3,8 @@ SafeHands | Chemistry Project 2024
 
 A modern, responsive web-based research report detailing the synthesis and application of a medical-grade hand sanitizer. This project was developed to demonstrate the practical application of chemistry in everyday hygiene and public health.
 
+
+
 🧪 Project Overview
 
 The SafeHands project focuses on creating an effective antimicrobial solution using simple, accessible ingredients. The formulation follows World Health Organization (WHO) standards to ensure a 99.9% efficacy rate against pathogens while maintaining dermal safety through natural additives like Aloe Vera.
@@ -21,6 +23,8 @@ Aloe Vera Gel: For cooling and a smooth gel-like texture.
 
 Perfume Essence: For a pleasant user experience.
 
+
+
 🚀 Features
 
 Single Page Application (SPA): High-speed navigation between 8 distinct sections.
@@ -33,6 +37,8 @@ Interactive Gallery: Includes experimental results, lab photos, and a group pres
 
 Fully Responsive: Optimized for viewing on desktops, tablets, and mobile phones.
 
+
+
 🛠️ Technology Stack
 
 HTML5: Semantic structure for content.
@@ -43,6 +49,8 @@ JavaScript (Vanilla): Custom logic for page routing, background image fading, an
 
 Lucide/FontAwesome: Professional iconography.
 
+
+
 👥 The Team
 
 Anandi Deshkar – Chemistry Specialist & Measurements
@@ -52,6 +60,8 @@ Om Gupta – Safety Expert & Quality Control
 Harsh Todsam – Group Leader & Project Spokesperson
 
 Neha Dhanwe – Documentation & Report Design
+
+
 
 📂 How to Run
 
@@ -66,6 +76,8 @@ Ensure you have an internet connection to load the external fonts, icons, and CD
 Deployment
 
 This site is ready for one-click deployment on platforms like Netlify, Vercel, or GitHub Pages. Simply upload the index.html to your repository and enable static hosting.
+
+
 
 📝 Acknowledgments
 
